@@ -1,10 +1,12 @@
 // load the values from the .env file
 require("dotenv").config()
 
+const path = require('path');
 const express = require("express");
 const cors = require("cors");
 const { MongoClient } = require("mongodb");
 const app = express();
+
 
 // let the frontend talk to this server
 app.use(cors());
@@ -23,6 +25,14 @@ app.use((req, res, next) => {
 // set up the database client 
 const client = new MongoClient(process.env.MONGODB_URI);
 let db;
+
+// serve the lesson pictures from the images folder
+app.use('/images', express.static(path.join(__dirname, 'images')));
+
+// if the picture was not found above, the request lands here
+app.use('/images', (req, res) => {
+  res.status(404).json({ error: 'image not found' });
+});
 
 // home route, just to check the server is alive
 app.get("/", (req, res) => {
